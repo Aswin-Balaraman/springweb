@@ -1,0 +1,61 @@
+<flow xmlns="http://www.springframework.org/schema/webflow"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.springframework.org/schema/webflow
+      http://www.springframework.org/schema/webflow/spring-webflow.xsd">
+
+    <!-- ===================== LOGIN PAGE ===================== -->
+    <view-state id="login" view="/WEB-INF/views/login.jsp">
+        <transition on="submit" to="doLogin"/>
+    </view-state>
+
+    <action-state id="doLogin">
+        <evaluate expression="userService.login(requestParameters.email, requestParameters.password)" 
+                  result="flowScope.loggedUser"/>
+        <transition to="checkUser"/>
+    </action-state>
+
+    <decision-state id="checkUser">
+        <if test="flowScope.loggedUser != null" then="userList" else="login"/>
+    </decision-state>
+
+    <!-- ===================== USER LIST PAGE ===================== -->
+    <view-state id="userList" view="/WEB-INF/views/userList.jsp">
+        <on-entry>
+            <!-- fetch all users every time we enter this page -->
+            <set name="flowScope.users" value="userService.listUsers()"/>
+            <set name="requestScope.users" value="flowScope.users"/>
+        </on-entry>
+
+        <!-- handle admin actions -->
+        <transition on="edit" to="editUser">
+            <set name="flowScope.selectedEmail" value="requestParameters.email" />
+        </transition>
+
+        <transition on="delete" to="performDelete">
+            <set name="flowScope.selectedEmail" value="requestParameters.email" />
+        </transition>
+    </view-state>
+
+    <!-- ===================== DELETE USER ===================== -->
+    <action-state id="performDelete">
+        <evaluate expression="userService.deleteUserByEmail(flowScope.selectedEmail)" />
+        <!-- refresh user list after deletion -->
+        <transition to="userList"/>
+    </action-state>
+
+    <!-- ===================== EDIT USER PAGE ===================== -->
+    <view-state id="editUser" view="/WEB-INF/views/editUser.jsp" model="flowScope.editUser">
+        <on-entry>
+            <!-- get user from email -->
+            <set name="flowScope.editUser" value="userService.getUser(flowScope.selectedEmail)" />
+        </on-entry>
+        <transition on="save" to="saveEdit"/>
+    </view-state>
+
+    <!-- ===================== SAVE UPDATED USER ===================== -->
+    <action-state id="saveEdit">
+        <evaluate expression="userService.updateUser(flowScope.editUser)" />
+        <transition to="userList" />
+    </action-state>
+
+</flow>

@@ -1,0 +1,19 @@
+<flow xmlns="http://www.springframework.org/schema/webflow"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.springframework.org/schema/webflow
+      http://www.springframework.org/schema/webflow/spring-webflow.xsd"
+       >
+
+    <var name="user" class="com.example.webflow.model.User"/>
+
+    <view-state id="register" view="/WEB-INF/views/register.jsp" model="user">
+        <transition on="submit" to="saveUser"/>
+    </view-state>
+
+    <action-state id="saveUser">
+        <evaluate expression="userService.register(user)" result="flowScope.savedUser"/>
+        <transition to="success"/>
+    </action-state>
+
+    <end-state id="success" view="/WEB-INF/views/success.jsp"/>
+</flow>
